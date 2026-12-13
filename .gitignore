@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.piecepair.json
+*.replies.json
+.env*
+.DS_Store
+Thumbs.db

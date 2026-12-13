@@ -1,0 +1,27 @@
+{
+  "name": "piecepair",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "A local, two-sided lost-and-found board for tabletop pieces.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "e2e": "node scripts/check-browser.mjs",
+    "check:print": "node scripts/check-print.mjs",
+    "check:a11y": "node scripts/check-accessibility.mjs",
+    "art": "node scripts/export-art.mjs",
+    "check": "npm run build && npm test && npm run e2e"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fraunces": "5.2.9",
+    "axe-core": "4.11.0",
+    "esbuild": "0.27.4",
+    "playwright": "1.63.0"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  }
+}

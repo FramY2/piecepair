@@ -1,0 +1,50 @@
+PIECEPAIR  /  TABLETOP LOST & FOUND
+English and Italian · 0.1.0
+
+EN
+
+Unzip this folder and open PiecePair.html in Chrome or Firefox.
+The editor runs offline. No installation or account is required.
+
+Try B2 for a likely match, C1 for two copies, and A3 for a piece with
+no reference. New tray > Try sample photos rehearses the pairing step
+in a separate practice library.
+
+For a real tray, print page 1 of print-mat.pdf at 100%. Place one piece
+in each square. Keep A1 at the top left. Photograph the whole grid, turn
+each token over inside the same square, and take a second picture.
+
+Choose New tray, add the photos, check the four corner marks, and review
+the pairs. The app searches only your confirmed finds. Check the box and
+confirm it yourself. Save a private project file before closing.
+
+To practice with paper pieces, print practice-tokens.pdf. Each strip folds
+into one piece. The two example JPEG files can also be loaded as normal
+photos. Loading those files manually creates a real tray in your library.
+
+Share the picture or the review form with other players. The JSON project
+and CSV inventory include private data. Do not send them as review forms.
+
+IT
+
+Estrai la cartella e apri PiecePair.html in Chrome o Firefox. Premi IT.
+L'app funziona offline. Non servono installazione o registrazione.
+
+Prova B2 per una corrispondenza, C1 per due copie e A3 per un pezzo
+sconosciuto. Nuovo vassoio > Prova foto di esempio permette di fare
+una prova in un archivio separato.
+
+Per iniziare stampa al 100% la seconda pagina di print-mat.pdf.
+Metti un pezzo per casella con A1 in alto a sinistra. Fotografa tutta
+la griglia, gira ogni pezzo nella sua casella e fotografa il retro.
+
+Premi Nuovo vassoio, aggiungi le foto, verifica gli angoli e controlla
+le coppie. L'app cerca solo fra le tue conferme. Verifica tu la scatola.
+Salva una copia privata del progetto prima di chiudere.
+
+Puoi provare anche i gettoni di carta in practice-tokens.pdf. Ogni striscia
+si piega per creare un pezzo. Se importi i due JPEG di esempio manualmente
+le immagini verranno inserite come un vassoio reale.
+
+Condividi con gli altri giocatori il PNG o il modulo HTML. Il progetto
+JSON e l'inventario CSV contengono anche dati privati.
