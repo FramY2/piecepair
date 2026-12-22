@@ -24,3 +24,6 @@ jobs:
       - run: npm run check
       - run: npm run check:a11y
       - run: npm run check:print
+      - run: npm run art
+      - name: Assemble and test the extracted offline kit
+        run: python3 scripts/check-kit.py

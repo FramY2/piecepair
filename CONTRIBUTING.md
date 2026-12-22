@@ -27,3 +27,25 @@ Preserve the distinction between suggestions and confirmations, keep hidden cell
 The PDFs are already included. To reproduce them, run `npm run art` to generate the original illustrations and sample JPEGs in `dist`. Then run `python scripts/print-materials.py` with ReportLab, pypdf and pdfplumber installed. Run the editor build again to embed the updated mat. The editor does not require Python.
 
 With Poppler’s `pdftoppm` available, run `npm run check:print` to exercise the final documents in both browsers. Review actual prints before changing the marker size or cell geometry.
+
+## Build and verify the portable kit
+
+Use a clean checkout with Python 3.9+ (standard library), Node and both Playwright browsers as above. Install Poppler's `pdftotext` and `pdftoppm` on PATH (`poppler-utils` on Ubuntu). From the repository root after `npm ci`, run
+
+```sh
+npm run build
+npm run art
+python3 scripts/check-kit.py
+```
+
+The last command creates and tests `dist/PiecePair-0.1.0-kit.zip`. Its version comes from `package.json` and must match the README download link. The eight files sit at the archive root.
+
+| Input directory | Files |
+| --- | --- |
+| `dist/` | `PiecePair.html`, `sample-front.jpg`, `sample-back.jpg` |
+| `docs/` | `START-HERE.txt`, `print-mat.pdf`, `practice-tokens.pdf` |
+| Repository root | `LICENSE`, `THIRD_PARTY.md` |
+
+The art step supplies the two JPEGs. Use the checked-in PDFs for packaging. There is no need to regenerate them. Fixed entry order, timestamps, permissions and uncompressed storage give identical ZIP bytes for identical inputs. The command refuses to overwrite a ZIP. Run `python3 scripts/check-kit.py --verify` to recheck the existing archive against those inputs. Only use an archive that passes all checks.
+
+The test checks the entry list, extracts into a new temporary directory, compares each file with its input and compares the ZIP with a second assembly. Chromium and Firefox open the extracted HTML from disk with networking disabled. Both language settings must download a byte-identical copy of the extracted bilingual mat. The test checks page order, the B2 and C1 examples and both extracted JPEGs. The print rehearsal checks the extracted PDFs against the matching code and imports the simulated front and back photographs into the extracted HTML. Both browsers must recover the same twelve pairs in English and Italian. CI runs these steps locally without publishing the archive.

@@ -4,11 +4,56 @@ import { execFileSync } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { chromium, firefox } from 'playwright'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
+const fromKit = process.argv[2] === '--kit'
+const documents = fromKit ? path.resolve(process.argv[3]) : 'docs'
+
+// The PDF images must also work in the actual HTML that ships with the kit.
+async function importPrints(browser, pages, language) {
+  const page = await browser.newPage({ offline: true, serviceWorkers: 'block', locale: 'en-US' })
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('request', (req) => { if (/^https?:/i.test(req.url())) errors.push(req.url()) })
+  page.on('websocket', (socket) => errors.push(socket.url()))
+  const action = (name) => page.locator('[data-act="' + name + '"]')
+  try {
+    await page.goto(pathToFileURL(path.join(documents, 'PiecePair.html')).href)
+    await action('confirm-match').waitFor()
+    if (language === 'it') await action('it').click()
+    assert.equal(await page.locator('html').getAttribute('lang'), language)
+    await action('new').click()
+    await page.locator('#tray-name').fill('PDF ' + language)
+    for (const side of ['front', 'back']) {
+      const [chooser] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        action('pick-' + side).click(),
+      ])
+      await chooser.setFiles({
+        name: side + '.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(pages[side], 'base64'),
+      })
+      await action('accept-side').click()
+      await action('adjust-' + side).waitFor()
+    }
+    await action('review-crops').click()
+    await page.locator('.review-grid [data-toggle]').first().waitFor()
+    assert.equal(await page.locator('.review-grid [data-toggle] img').count(), 32)
+    assert.deepEqual(await page.locator('[data-toggle][aria-pressed=true] b').allTextContents(),
+      ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'D2', 'D4'])
+    await action('add-batch').click()
+    await page.locator('#board [data-act="slot"][data-id="B2"]').click()
+    assert.equal(await action('slot').count(), 12)
+    assert.equal(await action('choose').count(), 0, 'Sample matches leaked into an imported tray')
+    assert.deepEqual(errors, [])
+    console.log('PASS', browser.browserType().name(), language, 'extracted HTML reads both PDF faces')
+  } finally {
+    await page.close()
+  }
+}
+
 const folder = await mkdtemp(path.join(os.tmpdir(), 'piecepair-print-'))
 try {
   const scale = 7
@@ -22,7 +67,7 @@ try {
       '-scale-to-y',
       String(297 * scale),
       '-png',
-      'docs/' + doc + '.pdf',
+      path.join(documents, doc + '.pdf'),
       path.join(folder, stem),
     ])
   }
@@ -46,7 +91,7 @@ try {
       await page.addScriptTag({ content: bundle.outputFiles[0].text })
       for (const version of [1, 2]) {
         const results = await page.evaluate(
-          async ({ paper, strips, scale }) => {
+          async ({ paper, strips, scale, fromKit }) => {
             const { cells, extractGrid, locateGrid, sampleProject, recordsOf, suggest, designs } =
               piecePrint
             const load = async (src) => {
@@ -57,6 +102,7 @@ try {
             }
             const [mat, art] = await Promise.all([load(paper), load(strips)])
             const ids = Object.keys(designs)
+            const photos = {}
             const draw = async (reverse, blank, tilt) => {
               const canvas = document.createElement('canvas')
               canvas.width = mat.width
@@ -97,7 +143,9 @@ try {
               ctx.fillStyle = glow
               ctx.fillRect(0, 0, 210, 297)
               ctx.resetTransform()
-              ctx.drawImage(await load(canvas.toDataURL('image/jpeg', 0.88)), 0, 0)
+              const jpeg = canvas.toDataURL('image/jpeg', 0.88)
+              if (fromKit && !blank) photos[reverse ? 'back' : 'front'] = jpeg.split(',')[1]
+              ctx.drawImage(await load(jpeg), 0, 0)
               return extractGrid(canvas, locateGrid(canvas))
             }
             const getIds = (items) => items.filter((p) => p.occupied).map((p) => p.id)
@@ -111,6 +159,7 @@ try {
                 choices[piece.id] = found.map((s) => [s.record.game, s.record.shelf, s.ambiguous])
               }
             return {
+              photos,
               expected: ids,
               empty: getIds(await draw(false, true, 1)),
               a: getIds(a),
@@ -118,7 +167,7 @@ try {
               choices,
             }
           },
-          { paper: await image('mat-' + version), strips: await image('cutouts-1'), scale },
+          { paper: await image('mat-' + version), strips: await image('cutouts-1'), scale, fromKit },
         )
         assert.deepEqual(results.empty, [])
         assert.deepEqual(results.a, results.expected)
@@ -127,6 +176,7 @@ try {
         assert.deepEqual(results.choices.C1.map((x) => x[1]).sort(), ['11', '12'])
         assert(results.choices.C1.every((x) => x[2]))
         assert.deepEqual(results.choices.A3, [])
+        if (fromKit) await importPrints(browser, results.photos, version === 1 ? 'en' : 'it')
         console.log(
           'PASS',
           engine.name(),
